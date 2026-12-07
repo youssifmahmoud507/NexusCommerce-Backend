@@ -1,6 +1,13 @@
 <Solution>
+  <Folder Name="/database/" />
+  <Folder Name="/database/amendments/">
+    <File Path="read.md" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="NexusCommerce.Api/NexusCommerce.Api.csproj" />
