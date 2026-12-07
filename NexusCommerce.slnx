@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="NexusCommerce.Api/NexusCommerce.Api.csproj" />
+    <Project Path="NexusCommerce.Application/NexusCommerce.Application.csproj" />
+    <Project Path="NexusCommerce.Domain/NexusCommerce.Domain.csproj" />
+    <Project Path="NexusCommerce.Infrastructure/NexusCommerce.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="NexusCommerce.ArchitectureTests/NexusCommerce.ArchitectureTests.csproj" />
+    <Project Path="NexusCommerce.IntegrationTests/NexusCommerce.IntegrationTests.csproj" />
+    <Project Path="NexusCommerce.UnitTests/NexusCommerce.UnitTests.csproj" />
+  </Folder>
+</Solution>
