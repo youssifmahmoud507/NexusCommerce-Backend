@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using NexusCommerce.Application.Abstractions.Persistence;
 using NexusCommerce.Domain.SharedKernel;
 using NexusCommerce.Infrastructure.Options;
@@ -124,5 +124,3 @@ public class ConnectionStringNormalizerTests
         Assert.NotNull(ConnectionStringNormalizer.TryParse("Server=x;Database=y"));
     }
 }
-
-
