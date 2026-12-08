@@ -6,12 +6,17 @@ namespace NexusCommerce.Domain.SharedKernel;
 
 
 /// <summary>
-/// A stable, safe description of a failed expected outcome.
+/// A stable, safe description of a failed outcome.
 /// Code format: Module.Reason (PascalCase segments). Message must never contain secrets or SQL details.
 /// </summary>
-
-public sealed record Error(string Code , string Message , ErrorType Type , IReadOnlyDictionary<string, string[]>? Details= null)
+public sealed record Error(string Code, string Message, ErrorType Type, IReadOnlyDictionary<string, string[]>? Details = null)
 {
+    /// <summary>Returned by <c>Result.Error</c> on a success so that callers never see null.</summary>
+    public static readonly Error None = new("None", string.Empty, ErrorType.Unexpected);
+
+    /// <summary>Substituted when a failure is created without a usable error (a programming mistake).</summary>
+    public static readonly Error MissingError = new("Common.Unexpected", "A failure was created without a valid error.", ErrorType.Unexpected);
+
     public static Error Validation(string code, string message, IReadOnlyDictionary<string, string[]>? details = null) => new(code, message, ErrorType.Validation, details);
 
     public static Error Unauthorized(string code, string message) => new(code, message, ErrorType.Unauthorized);
@@ -24,7 +29,4 @@ public sealed record Error(string Code , string Message , ErrorType Type , IRead
 
     /// <summary>Safe for logs: type and code only, never the message or details.</summary>
     public override string ToString() => $"{Type}:{Code}";
-
-
-
 }
