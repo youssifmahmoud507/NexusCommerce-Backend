@@ -36,3 +36,4 @@ public class SqlFaultTests
         Assert.All(names, n => Assert.StartsWith("dbo.", n));
     }
 }
+

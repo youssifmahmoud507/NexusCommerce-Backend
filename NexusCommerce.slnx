@@ -20,4 +20,7 @@
     <Project Path="NexusCommerce.IntegrationTests/NexusCommerce.IntegrationTests.csproj" />
     <Project Path="NexusCommerce.UnitTests/NexusCommerce.UnitTests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <File Path="Generate-TriggerCatalog.ps1" />
+  </Folder>
 </Solution>

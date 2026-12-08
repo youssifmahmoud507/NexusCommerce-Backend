@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using NexusCommerce.Infrastructure.Procedures;
 
 namespace NexusCommerce.UnitTests.Infrastructure;
@@ -16,7 +16,7 @@ public class TvpFactoryTests
 
     private sealed record Row(Guid Id, int Quantity, string? Note);
 
-    private static object?[] ToValues(Row r) => new object?[] { r.Id, r.Quantity, r.Note };
+    private static object?[] ToValues(Row r) => [r.Id, r.Quantity, r.Note];
 
     [Fact]
     public void Create_BuildsTableInColumnOrder()

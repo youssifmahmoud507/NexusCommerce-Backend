@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Azure.Core.Pipeline;
+using Microsoft.Data.SqlClient;
 
 namespace NexusCommerce.Infrastructure.Procedures;
 
@@ -18,3 +20,4 @@ public static class SqlTypeNames
     public const string ReturnLineInputList = "dbo.ReturnLineInputList";
     public const string GuidList = "dbo.GuidList";
 }
+
