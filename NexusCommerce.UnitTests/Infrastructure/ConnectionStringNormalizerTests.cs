@@ -17,7 +17,7 @@ public class ConnectionStringNormalizerTests
     private static SqlConnectionStringBuilder Parse(Result<string> result)
     {
         Assert.True(result.TryGetValue(out var value));
-        return [with(value)];
+        return new SqlConnectionStringBuilder(value);
     }
 
     // U-27

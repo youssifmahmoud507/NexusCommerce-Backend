@@ -86,7 +86,7 @@ public sealed class ConnectionStringNormalizer
 
         try
         {
-            return [with(raw)];
+            return new SqlConnectionStringBuilder(raw);
         }
         catch (ArgumentException)
         {
