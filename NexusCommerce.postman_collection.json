@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "Nexus Commerce - Foundation",
+    "description": "Module 1 base collection. Later modules add their own folders. No secrets are stored here.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:7000"
+    },
+    {
+      "key": "correlationId",
+      "value": "postman-correlation-0001"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health - live",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health/live",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 Healthy', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('Healthy'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health - ready",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health/ready",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 when the database is installed and both logins are mapped', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Correlation id is echoed",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health/live",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "{{correlationId}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('X-Correlation-Id echoed', function () { pm.expect(pm.response.headers.get('X-Correlation-Id')).to.eql(pm.collectionVariables.get('correlationId')); });",
+              "pm.test('security headers present', function () { pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.eql('nosniff'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown route returns a problem",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/does-not-exist",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 problem+json with a code and trace id', function () {",
+              "  pm.response.to.have.status(404);",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.code).to.eql('Common.NotFound');",
+              "  pm.expect(body.traceId).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "OpenAPI document (non-Production only)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/openapi/v1.json",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('document served outside Production', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().openapi).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

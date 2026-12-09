@@ -63,3 +63,4 @@ public class ApiDomainAccessRules
             foreach (var arg in type.GetGenericArguments()) foreach (var t in Expand(arg)) yield return t;
     }
 }
+

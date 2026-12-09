@@ -3,6 +3,13 @@
   <Folder Name="/database/amendments/">
     <File Path="read.md" />
   </Folder>
+  <Folder Name="/docs/">
+    <File Path="LocalSetup.md" />
+  </Folder>
+  <Folder Name="/postman/">
+    <File Path="NexusCommerce.local.postman_environment.json" />
+    <File Path="NexusCommerce.postman_collection.json" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path="Directory.Build.props" />

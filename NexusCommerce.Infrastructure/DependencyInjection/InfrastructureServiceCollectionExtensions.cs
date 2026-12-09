@@ -13,6 +13,7 @@ using NexusCommerce.Infrastructure.Persistence;
 using NexusCommerce.Infrastructure.Persistence.Connections;
 using NexusCommerce.Infrastructure.Persistence.Interceptors;
 using NexusCommerce.Infrastructure.Procedures;
+using NexusCommerce.Infrastructure.Health;
 
 namespace NexusCommerce.Infrastructure.DependencyInjection;
 
@@ -55,6 +56,7 @@ public static class InfrastructureServiceCollectionExtensions
 
         services.AddScoped<ICorrelationContext, CorrelationContext>();
 
+        services.AddSingleton<IDatabaseProbe, DatabaseProbe>();
         return services;
     }
 

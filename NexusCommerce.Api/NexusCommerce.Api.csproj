@@ -17,6 +17,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="NexusCommerce.UnitTests" />
     <InternalsVisibleTo Include="NexusCommerce.IntegrationTests" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
   </ItemGroup>
 
 </Project>

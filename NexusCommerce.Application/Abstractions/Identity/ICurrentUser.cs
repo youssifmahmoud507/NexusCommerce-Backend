@@ -5,7 +5,7 @@ using NexusCommerce.Domain.SharedKernel;
 
 namespace NexusCommerce.Application.Abstractions.Identity
 {
-    internal interface ICurrentUser
+    public interface ICurrentUser
     {
         bool IsAuthenticated { get; }
 
