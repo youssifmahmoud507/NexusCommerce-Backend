@@ -1,4 +1,5 @@
 using NexusCommerce.Application.Abstractions.Persistence;
+using static NexusCommerce.UnitTests.Infrastructure.ProcedureTestSupport;
 
 namespace NexusCommerce.UnitTests.Infrastructure;
 

@@ -14,4 +14,9 @@
     <ProjectReference Include="..\NexusCommerce.Infrastructure\NexusCommerce.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="NexusCommerce.UnitTests" />
+    <InternalsVisibleTo Include="NexusCommerce.IntegrationTests" />
+  </ItemGroup>
+
 </Project>

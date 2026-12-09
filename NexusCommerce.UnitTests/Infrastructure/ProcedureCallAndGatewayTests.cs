@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NexusCommerce.Application.Abstractions.Persistence;
 using NexusCommerce.Domain.SharedKernel;
 using NexusCommerce.Infrastructure.Procedures;
+using static NexusCommerce.UnitTests.Infrastructure.ProcedureTestSupport;
 
 namespace NexusCommerce.UnitTests.Infrastructure;
 
@@ -59,27 +60,27 @@ public class ProcedureCallAndGatewayTests
         Assert.Empty(publicOnly);
     }
 
-    //[Fact]
-    //public void MapOutcome_KnownValues_AreMapped_UnknownIsUnexpected()
-    //{
-    //    var gateway = new ProbeGateway(Executor(new CountingFactory()));
+    [Fact]
+    public void MapOutcome_KnownValues_AreMapped_UnknownIsUnexpected()
+    {
+        var gateway = new ProbeGateway(Executor(new CountingFactory()));
 
-    //    Assert.True(gateway.Map(0).IsSuccess);
-    //    Assert.Equal("Probe.Missing", gateway.Map(1).Error.Code);
-    //    Assert.Equal("Common.Unexpected", gateway.Map(77).Error.Code);
-    //}
+        Assert.True(gateway.Map(0).IsSuccess);
+        Assert.Equal("Probe.Missing", gateway.Map(1).Error.Code);
+        Assert.Equal("Common.Unexpected", gateway.Map(77).Error.Code);
+    }
 
-    //[Fact]
-    //public async Task Gateway_ExecuteAsync_GoesThroughTheExecutor()
-    //{
-    //    var factory = new CountingFactory();
-    //    var gateway = new ProbeGateway(Executor(factory));
+    [Fact]
+    public async Task Gateway_ExecuteAsync_GoesThroughTheExecutor()
+    {
+        var factory = new CountingFactory();
+        var gateway = new ProbeGateway(Executor(factory));
 
-    //    var result = await gateway.Run(Call(), CancellationToken.None);
+        var result = await gateway.Run(Call(), CancellationToken.None);
 
-    //    Assert.True(result.IsFailure);
-    //    Assert.Equal(1, factory.Calls);
-    //}
+        Assert.True(result.IsFailure);
+        Assert.Equal(1, factory.Calls);
+    }
 
     [Fact]
     public void ProcedureResult_Lookups_NormalizeNamesAndTypes()
@@ -138,4 +139,3 @@ public class ProcedureCallAndGatewayTests
         return offenders;
     }
 }
-
