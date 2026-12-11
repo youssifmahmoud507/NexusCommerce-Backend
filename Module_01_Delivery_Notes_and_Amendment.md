@@ -67,7 +67,7 @@ invalid (`ValidateOnStart`, intentional fail-fast) and when the JSON binder reje
 ## 5. Packages (F-14, as pinned in Directory.Packages.props)
 
 Microsoft.AspNetCore.OpenApi 10.0.15, Microsoft.AspNetCore.Mvc.Testing 10.0.15, Microsoft.Data.SqlClient 6.1.8,
-Microsoft.Extensions.TimeProvider.Testing 10.11.1, Microsoft.Extensions.Options.ConfigurationExtensions 10.0.15,
+Microsoft.Extensions.TimeProvider.Testing 10.11.1,
 Microsoft.Extensions.Configuration.Binder 10.0.15, Microsoft.Extensions.DependencyInjection.Abstractions 10.0.15,
 Swashbuckle.AspNetCore.SwaggerUI 10.2.1 (the only third-party package; UI only; approved by plan decision F-07).
 The owner's restore and test run succeeded with these versions (536 tests executed).

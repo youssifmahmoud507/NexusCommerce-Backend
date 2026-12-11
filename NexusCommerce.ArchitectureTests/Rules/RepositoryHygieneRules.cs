@@ -145,6 +145,38 @@ public class RepositoryHygieneRules
         Assert.True(unused.Count == 0, "Declared in Directory.Packages.props but referenced by no project: " + string.Join(", ", unused));
     }
 
+    // SEC-M01-013: the delivery notes must not name packages or versions that Directory.Packages.props does not pin.
+    [Fact]
+    public void DeliveryNotesPackageList_MatchesDirectoryPackagesProps()
+    {
+        var root = RepositoryRoot();
+        var notes = File.ReadAllText(Path.Combine(root, "Module_01_Delivery_Notes_and_Amendment.md"));
+
+        var start = notes.IndexOf("## 5. Packages", StringComparison.Ordinal);
+        Assert.True(start >= 0, "Section '## 5. Packages' was not found in the delivery notes.");
+        var end = notes.IndexOf("\n## ", start + 1, StringComparison.Ordinal);
+        var section = end < 0 ? notes[start..] : notes[start..end];
+
+        var pinned = XDocument.Load(Path.Combine(root, "Directory.Packages.props"))
+            .Descendants("PackageVersion")
+            .ToDictionary(
+                e => (string?)e.Attribute("Include") ?? string.Empty,
+                e => (string?)e.Attribute("Version") ?? string.Empty,
+                StringComparer.OrdinalIgnoreCase);
+
+        var listed = Regex.Matches(section, @"([A-Za-z][A-Za-z0-9.]+) (\d+\.\d+\.\d+)")
+            .Select(m => (Name: m.Groups[1].Value, Version: m.Groups[2].Value))
+            .ToList();
+
+        Assert.NotEmpty(listed);
+        var mismatches = listed
+            .Where(p => !pinned.TryGetValue(p.Name, out var version) || version != p.Version)
+            .Select(p => $"{p.Name} {p.Version}")
+            .ToList();
+
+        Assert.True(mismatches.Count == 0, "Delivery notes list packages that are not pinned as stated: " + string.Join(", ", mismatches));
+    }
+
     // SEC-M01-003
     [Fact]
     public void UnapprovedMediaPackage_IsNotReferenced()

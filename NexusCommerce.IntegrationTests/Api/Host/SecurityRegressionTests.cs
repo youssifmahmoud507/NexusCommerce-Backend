@@ -11,10 +11,11 @@ namespace NexusCommerce.IntegrationTests.Api.Host;
 [Trait("Module", "Foundation")]
 public class SecurityRegressionTests
 {
-    private static HttpRequestMessage AsUser(string path, Guid user)
+    private static HttpRequestMessage AsUser(string path, Guid user, string? address = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Add("X-Test-User", user.ToString());
+        if (address is not null) request.Headers.Add(TestRemoteIpStartupFilter.HeaderName, address);
         return request;
     }
 
@@ -39,6 +40,24 @@ public class SecurityRegressionTests
         Assert.Equal(HttpStatusCode.OK, a2.StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, a3.StatusCode);   // user A is throttled ...
         Assert.Equal(HttpStatusCode.OK, b1.StatusCode);                // ... user B is not
+    }
+
+    // SEC-M01-002 (second half): one user is limited as one user, however many addresses he comes from.
+    [Fact]
+    public async Task AuthenticatedRateLimit_SharesOneBucket_ForOneUserAcrossAddresses()
+    {
+        using var factory = new NexusApiFactory { UseTestAuthentication = true };
+        factory.Settings["RateLimiting:AuthenticatedPermitLimit"] = "2";
+        var client = factory.CreateClient();
+        var user = Guid.Parse("33333333-3333-3333-3333-333333333333");
+
+        var first = await client.SendAsync(AsUser("/test-api/limited-user", user, "10.0.0.1"));
+        var second = await client.SendAsync(AsUser("/test-api/limited-user", user, "10.0.0.2"));
+        var third = await client.SendAsync(AsUser("/test-api/limited-user", user, "10.0.0.3"));
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
     }
 
     // SEC-M01-005: every endpoint the application maps must state whether it is anonymous or protected,
