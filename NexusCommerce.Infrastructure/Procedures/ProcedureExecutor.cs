@@ -14,7 +14,8 @@ namespace NexusCommerce.Infrastructure.Procedures;
 /// The ONLY class that creates a SqlCommand for a stored procedure. Singleton.
 /// It takes no connection or transaction from callers, opens a new connection per attempt
 /// (Enlist=false), translates SQL errors (plan D.9), applies the opt-in retry (plan D.8),
-/// honors cancellation, and logs one structured entry per call. Parameter values are never logged.
+/// honors cancellation, and logs one structured entry per call. Parameter values and SQL Server error
+/// message text are never logged (SEC-M01-004); the fault number, severity, state, procedure and line are.
 /// It never throws: every problem comes back as a failed Result.
 /// </summary>
 public sealed class ProcedureExecutor
@@ -145,7 +146,7 @@ public sealed class ProcedureExecutor
         }
     }
 
-    private void LogOutcome(ProcedureCall call, ProcedureRunOutcome run, TimeSpan elapsed)
+    internal void LogOutcome(ProcedureCall call, ProcedureRunOutcome run, TimeSpan elapsed)
     {
         var durationMs = (long)elapsed.TotalMilliseconds;
 
@@ -173,10 +174,10 @@ public sealed class ProcedureExecutor
             level,
             LogEvents.ProcedureFailed,
             "Procedure {Procedure} failed for {Principal} with {ErrorCode} in {Attempts} attempt(s), {DurationMs} ms. " +
-            "SqlNumber={SqlNumber} Severity={Severity} State={State} SqlProcedure={SqlProcedure} Line={Line} SqlMessage={SqlMessage}",
+            "SqlNumber={SqlNumber} Severity={Severity} State={State} SqlProcedure={SqlProcedure} Line={Line}",
             call.Name, call.Principal, error.Code, run.Attempts, durationMs,
             run.LastFault?.Number, run.LastFault?.Severity, run.LastFault?.State,
-            run.LastFault?.Procedure, run.LastFault?.LineNumber, run.LastFault?.Message);
+            run.LastFault?.Procedure, run.LastFault?.LineNumber);
     }
 
     /// <summary>Letters, digits, '_' and '.' only. Procedure names are constants, never input.</summary>

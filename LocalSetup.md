@@ -54,7 +54,7 @@ dotnet user-secrets set "ConnectionStrings:NexusOps" "Server=localhost;Database=
 The two strings must differ outside Testing.
 
 ## 6. Run
-`dotnet run --project src/NexusCommerce.Api` (profile `https`).
+`dotnet run --project NexusCommerce.Api` (profile `https`).
 - `GET /health/live` -> 200.
 - `GET /health/ready` -> 200 only when both logins connect **and** each has the expected permissions
   (App can run `usp_PlaceOrder` and `usp_ClaimGuestOrder` but not `usp_PrepareSettlement`; Ops the reverse for the
@@ -63,10 +63,10 @@ The two strings must differ outside Testing.
 
 ## 7. Tests
 - Without a database: `dotnet test NexusCommerce.slnx --filter "Layer!=Database"`.
-- With a database (reported as Passed or Failed instead of Skipped): copy `tests/local.runsettings.example` to
-  `tests/local.runsettings` (git-ignored), fill in the connection strings for the RCSI modes you have, then in
+- With a database (reported as Passed or Failed instead of Skipped): copy `local.runsettings.example` to
+  `local.runsettings` in the repository root (git-ignored), fill in the connection strings for the RCSI modes you have, then in
   Visual Studio choose Test > Configure Run Settings > Select Solution Wide runsettings File, or on the command line:
-  `dotnet test NexusCommerce.slnx --settings tests/local.runsettings --filter "Layer=Database"`.
+  `dotnet test NexusCommerce.slnx --settings local.runsettings --filter "Layer=Database"`.
   Without the variables these tests are reported as Skipped with the reason, never as passed.
 
 ## 8. What is still unverified
