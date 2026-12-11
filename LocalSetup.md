@@ -45,7 +45,7 @@ The test observation login (owner) is used only to read metadata in tests, never
 
 ## 5. Application secrets (user-secrets, never committed)
 
-cd src/NexusCommerce.Api
+cd NexusCommerce.Api
 dotnet user-secrets init
 dotnet user-secrets set "ConnectionStrings:NexusApp" "Server=localhost;Database=NexusCommerce_Dev;User ID=nexus_app_login;Password=<strong-password-1>;Encrypt=True;TrustServerCertificate=True"
 dotnet user-secrets set "ConnectionStrings:NexusOps" "Server=localhost;Database=NexusCommerce_Dev;User ID=nexus_ops_login;Password=<strong-password-2>;Encrypt=True;TrustServerCertificate=True"

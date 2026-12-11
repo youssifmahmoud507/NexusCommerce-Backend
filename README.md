@@ -22,4 +22,4 @@ The solution file is `NexusCommerce.slnx` (the Visual Studio default; the dotnet
     dotnet test NexusCommerce.slnx --filter "Layer!=Database"
 
 Database tests need a local SQL Server and `local.runsettings` in the repository root (copy `local.runsettings.example`; see `LocalSetup.md`).
-
+Secrets are never committed: `*.runsettings` files are git-ignored and only `local.runsettings.example` (placeholders) is tracked.

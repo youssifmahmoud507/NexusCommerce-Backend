@@ -46,6 +46,7 @@ public sealed class NexusApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IDatabaseProbe>();
             services.AddSingleton<IDatabaseProbe>(Probe);
             services.AddSingleton(Slow);
+            services.AddSingleton<IStartupFilter, TestRemoteIpStartupFilter>();
             services.AddControllers().AddApplicationPart(typeof(HostTestController).Assembly);
 
             if (UseTestAuthentication)
