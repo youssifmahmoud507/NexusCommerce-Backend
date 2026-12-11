@@ -1,4 +1,9 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using NexusCommerce.Domain.SharedKernel;
+using NexusCommerce.Infrastructure.Diagnostics;
+using NexusCommerce.Infrastructure.Options;
 
 namespace NexusCommerce.Infrastructure.Procedures;
 

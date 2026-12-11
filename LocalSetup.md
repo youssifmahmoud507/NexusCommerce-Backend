@@ -62,11 +62,12 @@ The two strings must differ outside Testing.
 - `GET /openapi/v1.json` and `/swagger` are available outside Production.
 
 ## 7. Tests
-- Without a database: `dotnet test --filter "Layer!=Database"` (unit, architecture, API).
-- With a database, set (never commit) the environment variables for each mode you have
-  (`<MODE>` is `RCSI_OFF` or `RCSI_ON`):
-  `NEXUS_TEST_APP_CS_<MODE>`, `NEXUS_TEST_OPS_CS_<MODE>`, `NEXUS_TEST_OWNER_CS_<MODE>`.
-  Then `dotnet test --filter "Layer=Database"`. Without them these tests are reported as Skipped, never as passed.
+- Without a database: `dotnet test NexusCommerce.slnx --filter "Layer!=Database"`.
+- With a database (reported as Passed or Failed instead of Skipped): copy `tests/local.runsettings.example` to
+  `tests/local.runsettings` (git-ignored), fill in the connection strings for the RCSI modes you have, then in
+  Visual Studio choose Test > Configure Run Settings > Select Solution Wide runsettings File, or on the command line:
+  `dotnet test NexusCommerce.slnx --settings tests/local.runsettings --filter "Layer=Database"`.
+  Without the variables these tests are reported as Skipped with the reason, never as passed.
 
 ## 8. What is still unverified
 SQL package execution, the T-SQL permission functions used by the readiness check, `Order.GuestAccessTokenHash`

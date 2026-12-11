@@ -1,5 +1,8 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using NexusCommerce.Domain.SharedKernel;
+using NexusCommerce.Infrastructure.Diagnostics;
 using NexusCommerce.Infrastructure.Options;
 
 namespace NexusCommerce.Infrastructure.Procedures;
@@ -9,44 +12,23 @@ namespace NexusCommerce.Infrastructure.Procedures;
 /// justification AND SQL Server raised 1205 (deadlock victim). Nothing else is ever retried:
 /// not timeouts, connection failures, THROW numbers, permission errors or cancellation.
 /// </summary>
-public sealed class RetryPolicy
+public sealed class RetryPolicy(IDelayProvider delays, IOptions<DatabaseOptions> options, ILogger<RetryPolicy>? logger = null)
 {
     public const int DeadlockVictimNumber = 1205;
+    private const int MaxAllowedAttempts = 10;
 
-    private readonly IDelayProvider _delays;
-    private readonly int _maxAttempts;
-
-    public RetryPolicy(IDelayProvider delays, IOptions<DatabaseOptions> options)
-    {
-        _delays = delays;
-        var configured = options.Value.RetryMaxAttempts;
-        if (configured > 10)
-        {
-            _maxAttempts = configured < 1 ? 1 : 10;
-        }
-        else
-        {
-            _maxAttempts = configured < 1 ? 1 : configured;
-        }
-    }
+    private readonly IDelayProvider _delays = delays;
+    private readonly int _maxAttempts = Math.Clamp(options.Value.RetryMaxAttempts, 1, MaxAllowedAttempts);
+    private readonly ILogger<RetryPolicy> _logger = logger ?? NullLogger<RetryPolicy>.Instance;
 
     /// <summary>min(250 ms, 25 ms x 2^failures). The jitter (0-25 ms) is added on top at run time.</summary>
-    public static int BaseDelayMilliseconds(int failures)
-    {
-        int exponent;
-        if (failures > 8)
-        {
-            exponent = failures < 0 ? 0 : 8;
-        }
-        else
-        {
-            exponent = failures < 0 ? 0 : failures;
-        }
+    public static int BaseDelayMilliseconds(int failures) =>
+        Math.Min(250, 25 * (1 << Math.Clamp(failures, 0, 8)));
 
-        return Math.Min(250, 25 * (1 << exponent));
-    }
-
-    public async Task<ProcedureRunOutcome> RunAsync(ProcedureCall call, Func<CancellationToken, Task<AttemptResult>> attempt, CancellationToken cancellationToken)
+    public async Task<ProcedureRunOutcome> RunAsync(
+        ProcedureCall call,
+        Func<CancellationToken, Task<AttemptResult>> attempt,
+        CancellationToken cancellationToken)
     {
         if (call.Retryable && string.IsNullOrWhiteSpace(call.RetryJustification))
         {
@@ -86,6 +68,12 @@ public sealed class RetryPolicy
             }
 
             var delay = TimeSpan.FromMilliseconds(BaseDelayMilliseconds(attempts) + Random.Shared.Next(0, 26));
+
+            _logger.LogWarning(
+                LogEvents.ProcedureRetry,
+                "Procedure {Procedure} was the deadlock victim; retrying (attempt {Attempt} of {MaxAttempts}) after {DelayMs} ms.",
+                call.Name, attempts, _maxAttempts, (int)delay.TotalMilliseconds);
+
             var completed = await _delays.DelayAsync(delay, cancellationToken);
             if (!completed)
             {

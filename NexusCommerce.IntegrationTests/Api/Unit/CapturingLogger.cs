@@ -6,6 +6,8 @@ internal sealed class CapturingLogger<T> : ILogger<T>
 {
     public List<(LogLevel Level, string Message, string State)> Entries { get; } = new();
 
+    public List<EventId> Events { get; } = new();
+
     public List<Dictionary<string, object>> Scopes { get; } = new();
 
     public IDisposable? BeginScope<TState>(TState state) where TState : notnull
@@ -27,6 +29,7 @@ internal sealed class CapturingLogger<T> : ILogger<T>
             ? string.Join(";", pairs.Select(p => $"{p.Key}={p.Value}"))
             : string.Empty;
         Entries.Add((logLevel, formatter(state, exception), values));
+        Events.Add(eventId);
     }
 
     private sealed class Scope : IDisposable

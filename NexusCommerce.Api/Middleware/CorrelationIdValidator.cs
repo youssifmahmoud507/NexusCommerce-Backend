@@ -1,4 +1,4 @@
-﻿namespace NexusCommerce.Api.Middleware;
+namespace NexusCommerce.Api.Middleware;
 
 /// <summary>Accepts only ^[A-Za-z0-9_-]{8,64}$ (AuditLog.CorrelationId is varchar(64)). Stops log/audit injection.</summary>
 public static class CorrelationIdValidator
@@ -23,4 +23,3 @@ public static class CorrelationIdValidator
         return true;
     }
 }
-

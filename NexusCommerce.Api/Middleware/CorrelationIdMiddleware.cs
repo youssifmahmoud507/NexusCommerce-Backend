@@ -1,27 +1,21 @@
 using NexusCommerce.Api.Errors;
 using NexusCommerce.Application.Abstractions.Diagnostics;
 using NexusCommerce.Application.Abstractions.Ids;
+using NexusCommerce.Infrastructure.Diagnostics;
 using NexusCommerce.Infrastructure.Persistence;
 
 namespace NexusCommerce.Api.Middleware;
 
 /// <summary>
 /// Plan E.6. A valid X-Correlation-Id is kept; otherwise a UUIDv7-based id is generated.
-/// The id goes into HttpContext.Items, the scoped ICorrelationContext, the logging scope and (when the
-/// response starts, so it also survives the exception handler) the response header.
+/// The id goes into HttpContext.Items, the scoped correlation context (through the Application-level setter),
+/// the logging scope and, when the response starts, the response header.
 /// </summary>
-public sealed class CorrelationIdMiddleware
+public sealed class CorrelationIdMiddleware(RequestDelegate next, IIdGenerator ids, ILogger<CorrelationIdMiddleware> logger)
 {
-    private readonly RequestDelegate _next;
-    private readonly IIdGenerator _ids;
-    private readonly ILogger<CorrelationIdMiddleware> _logger;
-
-    public CorrelationIdMiddleware(RequestDelegate next, IIdGenerator ids, ILogger<CorrelationIdMiddleware> logger)
-    {
-        _next = next;
-        _ids = ids;
-        _logger = logger;
-    }
+    private readonly RequestDelegate _next = next;
+    private readonly IIdGenerator _ids = ids;
+    private readonly ILogger<CorrelationIdMiddleware> _logger = logger;
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -30,9 +24,9 @@ public sealed class CorrelationIdMiddleware
 
         context.Items[ApiContextKeys.CorrelationIdItem] = id;
 
-        if (context.RequestServices?.GetService<ICorrelationContext>() is CorrelationContext holder)
+        if (context.RequestServices?.GetService<ICorrelationIdSetter>() is { } setter)
         {
-            holder.CorrelationId = id;
+            setter.Set(id);
         }
 
         context.Response.OnStarting(static state =>
@@ -48,4 +42,3 @@ public sealed class CorrelationIdMiddleware
         }
     }
 }
-

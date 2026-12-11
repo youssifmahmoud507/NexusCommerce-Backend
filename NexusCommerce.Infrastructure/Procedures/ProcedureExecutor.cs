@@ -4,6 +4,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NexusCommerce.Domain.SharedKernel;
+using NexusCommerce.Infrastructure.Diagnostics;
 using NexusCommerce.Infrastructure.Options;
 using NexusCommerce.Infrastructure.Persistence.Connections;
 
@@ -16,15 +17,29 @@ namespace NexusCommerce.Infrastructure.Procedures;
 /// honors cancellation, and logs one structured entry per call. Parameter values are never logged.
 /// It never throws: every problem comes back as a failed Result.
 /// </summary>
-public sealed class ProcedureExecutor(IDbConnectionFactory connectionFactory, SqlErrorTranslator translator, RetryPolicy retryPolicy, IOptions<DatabaseOptions> options, ILogger<ProcedureExecutor> logger)
+public sealed class ProcedureExecutor
 {
     private const int MaxNameLength = 256;
 
-    private readonly IDbConnectionFactory _connectionFactory = connectionFactory;
-    private readonly SqlErrorTranslator _translator = translator;
-    private readonly RetryPolicy _retryPolicy = retryPolicy;
-    private readonly int _defaultCommandTimeoutSeconds = options.Value.CommandTimeoutSeconds;
-    private readonly ILogger<ProcedureExecutor> _logger = logger;
+    private readonly IDbConnectionFactory _connectionFactory;
+    private readonly SqlErrorTranslator _translator;
+    private readonly RetryPolicy _retryPolicy;
+    private readonly int _defaultCommandTimeoutSeconds;
+    private readonly ILogger<ProcedureExecutor> _logger;
+
+    public ProcedureExecutor(
+        IDbConnectionFactory connectionFactory,
+        SqlErrorTranslator translator,
+        RetryPolicy retryPolicy,
+        IOptions<DatabaseOptions> options,
+        ILogger<ProcedureExecutor> logger)
+    {
+        _connectionFactory = connectionFactory;
+        _translator = translator;
+        _retryPolicy = retryPolicy;
+        _defaultCommandTimeoutSeconds = options.Value.CommandTimeoutSeconds;
+        _logger = logger;
+    }
 
     public async Task<Result<ProcedureResult>> ExecuteAsync(ProcedureCall call, CancellationToken cancellationToken)
     {
@@ -32,7 +47,7 @@ public sealed class ProcedureExecutor(IDbConnectionFactory connectionFactory, Sq
 
         if (!IsSafeProcedureName(call.Name))
         {
-            _logger.LogError("Rejected a procedure call with an invalid name.");
+            _logger.LogError(LogEvents.ProcedureFailed, "Rejected a procedure call with an invalid name.");
             return Result.Failure<ProcedureResult>(DatabaseErrors.Unexpected);
         }
 
@@ -63,14 +78,19 @@ public sealed class ProcedureExecutor(IDbConnectionFactory connectionFactory, Sq
 
         try
         {
-            await using (connection)
+            // Synchronous 'using' on purpose. An 'await using' (or any await inside a finally) makes the
+            // compiler generate rethrow code inside the async state machine, which the no-throw
+            // architecture rule (AR-10) forbids. Disposing a pooled connection, command or reader is cheap.
+            using (connection)
             {
                 await connection.OpenAsync(cancellationToken);
 
-                await using var command = connection.CreateCommand();
+                using var command = connection.CreateCommand();
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandText = call.Name;
-                command.CommandTimeout = call.CommandTimeoutSeconds is >= 1 and <= 300 ? call.CommandTimeoutSeconds.Value : _defaultCommandTimeoutSeconds;
+                command.CommandTimeout = call.CommandTimeoutSeconds is >= 1 and <= 300
+                    ? call.CommandTimeoutSeconds.Value
+                    : _defaultCommandTimeoutSeconds;
 
                 var parameters = call.Parameters.Select(p => p.ToSqlParameter()).ToArray();
                 command.Parameters.AddRange(parameters);
@@ -82,7 +102,7 @@ public sealed class ProcedureExecutor(IDbConnectionFactory connectionFactory, Sq
                 }
                 else
                 {
-                    await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+                    using var reader = await command.ExecuteReaderAsync(cancellationToken);
                     rows = await call.ReadResultSet(reader, cancellationToken);
                 } // the reader is closed here, so output parameters are now populated
 
@@ -133,6 +153,7 @@ public sealed class ProcedureExecutor(IDbConnectionFactory connectionFactory, Sq
         {
             var outcome = result.TryGetOutput<byte>("@Outcome", out var code) ? $"Outcome={code}" : string.Empty;
             _logger.LogInformation(
+                LogEvents.ProcedureExecuted,
                 "Procedure {Procedure} succeeded for {Principal} in {Attempts} attempt(s), {DurationMs} ms. {OutcomeSummary}",
                 call.Name, call.Principal, run.Attempts, durationMs, outcome);
             return;
@@ -148,7 +169,14 @@ public sealed class ProcedureExecutor(IDbConnectionFactory connectionFactory, Sq
                 _ => LogLevel.Information
             };
 
-        _logger.Log(level,"Procedure {Procedure} failed for {Principal} with {ErrorCode} in {Attempts} attempt(s), {DurationMs} ms. " + "SqlNumber={SqlNumber} Severity={Severity} State={State} SqlProcedure={SqlProcedure} Line={Line} SqlMessage={SqlMessage}",call.Name, call.Principal, error.Code, run.Attempts, durationMs,run.LastFault?.Number, run.LastFault?.Severity, run.LastFault?.State,run.LastFault?.Procedure, run.LastFault?.LineNumber, run.LastFault?.Message);
+        _logger.Log(
+            level,
+            LogEvents.ProcedureFailed,
+            "Procedure {Procedure} failed for {Principal} with {ErrorCode} in {Attempts} attempt(s), {DurationMs} ms. " +
+            "SqlNumber={SqlNumber} Severity={Severity} State={State} SqlProcedure={SqlProcedure} Line={Line} SqlMessage={SqlMessage}",
+            call.Name, call.Principal, error.Code, run.Attempts, durationMs,
+            run.LastFault?.Number, run.LastFault?.Severity, run.LastFault?.State,
+            run.LastFault?.Procedure, run.LastFault?.LineNumber, run.LastFault?.Message);
     }
 
     /// <summary>Letters, digits, '_' and '.' only. Procedure names are constants, never input.</summary>
@@ -158,7 +186,8 @@ public sealed class ProcedureExecutor(IDbConnectionFactory connectionFactory, Sq
 
         foreach (var c in name)
         {
-            var allowed = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.';
+            var allowed = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                          (c >= '0' && c <= '9') || c == '_' || c == '.';
             if (!allowed) return false;
         }
 

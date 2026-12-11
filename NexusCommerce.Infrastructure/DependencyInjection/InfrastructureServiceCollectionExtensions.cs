@@ -7,13 +7,14 @@ using Microsoft.Extensions.Options;
 using NexusCommerce.Application.Abstractions.Diagnostics;
 using NexusCommerce.Application.Abstractions.Ids;
 using NexusCommerce.Application.Abstractions.Persistence;
+using NexusCommerce.Infrastructure.Diagnostics;
+using NexusCommerce.Infrastructure.Health;
 using NexusCommerce.Infrastructure.Ids;
 using NexusCommerce.Infrastructure.Options;
 using NexusCommerce.Infrastructure.Persistence;
 using NexusCommerce.Infrastructure.Persistence.Connections;
 using NexusCommerce.Infrastructure.Persistence.Interceptors;
 using NexusCommerce.Infrastructure.Procedures;
-using NexusCommerce.Infrastructure.Health;
 
 namespace NexusCommerce.Infrastructure.DependencyInjection;
 
@@ -32,7 +33,10 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddOptions<DatabaseOptions>()
             .Configure(options =>
             {
-                //configuration.GetSection(DatabaseOptions.SectionName).Bind(options);
+                // F-03: the Database:* section (timeouts, retry attempts) is bound again.
+                configuration.GetSection(DatabaseOptions.SectionName).Bind(options);
+
+                // The connection strings and the environment never come from the Database section.
                 options.AppConnectionString = configuration.GetConnectionString("NexusApp");
                 options.OpsConnectionString = configuration.GetConnectionString("NexusOps");
                 options.EnvironmentName = ResolveEnvironment(configuration);
@@ -53,8 +57,12 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<RetryPolicy>();
         services.AddSingleton<ProcedureExecutor>();
         services.AddHostedService<SqlErrorCatalogStartupCheck>();
+        services.AddHostedService<StartupOptionsReport>();
 
-        services.AddScoped<ICorrelationContext, CorrelationContext>();
+        // One scoped instance, visible through the read interface and the write interface.
+        services.AddScoped<CorrelationContext>();
+        services.AddScoped<ICorrelationContext>(provider => provider.GetRequiredService<CorrelationContext>());
+        services.AddScoped<ICorrelationIdSetter>(provider => provider.GetRequiredService<CorrelationContext>());
 
         services.AddSingleton<IDatabaseProbe, DatabaseProbe>();
         return services;
@@ -72,5 +80,9 @@ public static class InfrastructureServiceCollectionExtensions
             principal, provider.GetRequiredService<ILogger<WritableEntityInterceptor>>()));
     }
 
-    private static string ResolveEnvironment(IConfiguration configuration) => configuration["Nexus:EnvironmentName"] ?? configuration["ASPNETCORE_ENVIRONMENT"] ?? configuration["DOTNET_ENVIRONMENT"] ?? "Production";
+    private static string ResolveEnvironment(IConfiguration configuration) =>
+        configuration["Nexus:EnvironmentName"]
+        ?? configuration["ASPNETCORE_ENVIRONMENT"]
+        ?? configuration["DOTNET_ENVIRONMENT"]
+        ?? "Production";
 }

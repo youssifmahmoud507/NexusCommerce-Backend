@@ -1,17 +1,28 @@
+using System.Globalization;
 using NexusCommerce.Api.Configuration;
 using NexusCommerce.Api.DependencyInjection;
 using NexusCommerce.Api.Errors;
 using NexusCommerce.Api.Health;
 using NexusCommerce.Api.Middleware;
 using NexusCommerce.Api.OpenApi;
+using NexusCommerce.Application.DependencyInjection;
 using NexusCommerce.Infrastructure.DependencyInjection;
 
+const long DefaultMaxRequestBodyBytes = 1_048_576; // 1 MB
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Api:MaxRequestBodySizeBytes is optional; anything missing, not numeric or not positive uses the 1 MB default.
+var maxRequestBodyBytes =
+    long.TryParse(builder.Configuration["Api:MaxRequestBodySizeBytes"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var configuredLimit)
+    && configuredLimit > 0
+        ? configuredLimit
+        : DefaultMaxRequestBodyBytes;
 
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.AddServerHeader = false;
-    options.Limits.MaxRequestBodySize = 1_048_576; // 1 MB
+    options.Limits.MaxRequestBodySize = maxRequestBodyBytes;
 });
 
 builder.Logging.ClearProviders();
@@ -25,6 +36,7 @@ else
 }
 
 builder.Services.AddNexusInfrastructure(builder.Configuration);
+builder.Services.AddNexusApplication();
 builder.Services.AddNexusApi();
 builder.Services.AddNexusOpenApi();
 
@@ -44,11 +56,13 @@ app.UseHttpsRedirection();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseRouting();
-app.UseCors(CorsOptions.PolicyName);
+app.UseCors(NexusCommerce.Api.Configuration.CorsOptions.PolicyName);
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<UserScopeMiddleware>();
 
+app.UseNexusSwaggerUi();   // F-01: Swagger UI outside Production, before the endpoints
 app.MapControllers();
 app.MapNexusHealthChecks();
 app.MapNexusOpenApi();

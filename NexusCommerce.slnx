@@ -5,6 +5,7 @@
   </Folder>
   <Folder Name="/docs/">
     <File Path="LocalSetup.md" />
+    <File Path="Module_01_Delivery_Notes_and_Amendment.md" />
   </Folder>
   <Folder Name="/postman/">
     <File Path="NexusCommerce.local.postman_environment.json" />

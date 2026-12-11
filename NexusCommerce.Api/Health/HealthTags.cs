@@ -1,4 +1,4 @@
-﻿namespace NexusCommerce.Api.Health;
+namespace NexusCommerce.Api.Health;
 
 public static class HealthTags
 {

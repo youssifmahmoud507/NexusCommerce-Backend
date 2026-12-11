@@ -69,27 +69,23 @@ public sealed class DatabaseProbe : IDatabaseProbe
 
         try
         {
-            await using (connection)
+            // Synchronous 'using' on purpose (see ProcedureExecutor): 'await using' would put rethrow
+            // code in the state machine and break the no-throw architecture rule (AR-10).
+            using (connection)
             {
                 await connection.OpenAsync(cancellationToken);
 
-                await using var command = connection.CreateCommand();
+                using var command = connection.CreateCommand();
                 command.CommandText = SignatureSql;
                 command.CommandTimeout = 5;
 
-                await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+                using var reader = await command.ExecuteReaderAsync(cancellationToken);
                 if (!await reader.ReadAsync(cancellationToken))
                 {
                     return Failed(principal, "The probe query returned no row.");
                 }
 
-                var signature = new PrincipalSignature(
-                    reader.GetString(0),
-                    Flag(reader, 1),
-                    Flag(reader, 2),
-                    Flag(reader, 3),
-                    Flag(reader, 4),
-                    Flag(reader, 5));
+                var signature = new PrincipalSignature(reader.GetString(0), Flag(reader, 1), Flag(reader, 2), Flag(reader, 3), Flag(reader, 4), Flag(reader, 5));
 
                 return new DatabaseProbeResult(principal, true, signature, null);
             }

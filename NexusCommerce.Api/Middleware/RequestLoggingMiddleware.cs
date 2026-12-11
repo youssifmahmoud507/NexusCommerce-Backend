@@ -1,12 +1,13 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Routing;
 using NexusCommerce.Api.Authentication;
+using NexusCommerce.Infrastructure.Diagnostics;
 
 namespace NexusCommerce.Api.Middleware;
 
 /// <summary>
-/// One log entry per request: method, ROUTE TEMPLATE (never the raw path with ids or tokens), status,
-/// duration and the user id when authenticated. It never logs headers, bodies or query strings.
-/// It runs before routing and authentication, so the template and user are read after the pipeline ran.
+/// One Request.Completed log event per request: method, ROUTE TEMPLATE (never the raw path with ids or tokens),
+/// status, duration and the user id when authenticated. It never logs headers, bodies or query strings.
 /// An exception passing through is not caught here (no throw, no swallow); it is logged as 500.
 /// </summary>
 public sealed class RequestLoggingMiddleware
@@ -45,8 +46,8 @@ public sealed class RequestLoggingMiddleware
 
         _logger.Log(
             level,
+            LogEvents.RequestCompleted,
             "HTTP {Method} {RouteTemplate} responded {StatusCode} in {DurationMs} ms. UserId={UserId}",
             context.Request.Method, template, status, (long)elapsed.TotalMilliseconds, userId);
     }
 }
-

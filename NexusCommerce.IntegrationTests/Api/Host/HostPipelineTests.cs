@@ -230,7 +230,7 @@ public class HostPipelineTests
         var json = await Json(await client.GetAsync("/test-api/me"));
 
         Assert.False(json.GetProperty("isAuthenticated").GetBoolean());
-        Assert.Equal(JsonValueKind.Null, json.GetProperty("userId").ValueKind);
+        Assert.False(json.TryGetProperty("userId", out _)); // the JSON contract omits null properties
         Assert.Equal(0, json.GetProperty("roles").GetArrayLength());
     }
 
