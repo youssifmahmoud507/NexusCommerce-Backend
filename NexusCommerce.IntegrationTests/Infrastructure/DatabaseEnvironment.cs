@@ -9,7 +9,7 @@ public static class DatabaseEnvironment
 {
     public const string SkipReason =
         "No test database configured. Set NEXUS_TEST_APP_CS_RCSI_OFF, NEXUS_TEST_OPS_CS_RCSI_OFF and " +
-        "NEXUS_TEST_OWNER_CS_RCSI_OFF (and/or the _RCSI_ON variables). See docs/LocalSetup.md.";
+        "NEXUS_TEST_OWNER_CS_RCSI_OFF (and/or the _RCSI_ON variables). See LocalSetup.md.";
 
     public static IReadOnlyList<DatabaseConnections> Configured { get; } = Load();
 

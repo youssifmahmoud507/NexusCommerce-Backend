@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Template only. Copy to local.runsettings (git-ignored) and fill in YOUR local test databases.
+  NEVER put real passwords in this .example file: it is tracked by git.
+  Variables are read by NexusCommerce.IntegrationTests (DatabaseEnvironment). Leave a mode out to skip its tests.
+-->
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <NEXUS_TEST_APP_CS_RCSI_OFF>Server=localhost;Database=NexusCommerce_Test_RcsiOff;User ID=nexus_app_login;Password=&lt;placeholder&gt;;Encrypt=True;TrustServerCertificate=True</NEXUS_TEST_APP_CS_RCSI_OFF>
+      <NEXUS_TEST_OPS_CS_RCSI_OFF>Server=localhost;Database=NexusCommerce_Test_RcsiOff;User ID=nexus_ops_login;Password=&lt;placeholder&gt;;Encrypt=True;TrustServerCertificate=True</NEXUS_TEST_OPS_CS_RCSI_OFF>
+      <NEXUS_TEST_OWNER_CS_RCSI_OFF>Server=localhost;Database=NexusCommerce_Test_RcsiOff;User ID=&lt;owner-login&gt;;Password=&lt;placeholder&gt;;Encrypt=True;TrustServerCertificate=True</NEXUS_TEST_OWNER_CS_RCSI_OFF>
+      <NEXUS_TEST_APP_CS_RCSI_ON>Server=localhost;Database=NexusCommerce_Test_RcsiOn;User ID=nexus_app_login;Password=&lt;placeholder&gt;;Encrypt=True;TrustServerCertificate=True</NEXUS_TEST_APP_CS_RCSI_ON>
+      <NEXUS_TEST_OPS_CS_RCSI_ON>Server=localhost;Database=NexusCommerce_Test_RcsiOn;User ID=nexus_ops_login;Password=&lt;placeholder&gt;;Encrypt=True;TrustServerCertificate=True</NEXUS_TEST_OPS_CS_RCSI_ON>
+      <NEXUS_TEST_OWNER_CS_RCSI_ON>Server=localhost;Database=NexusCommerce_Test_RcsiOn;User ID=&lt;owner-login&gt;;Password=&lt;placeholder&gt;;Encrypt=True;TrustServerCertificate=True</NEXUS_TEST_OWNER_CS_RCSI_ON>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>

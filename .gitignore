@@ -226,6 +226,9 @@ _pkginfo.txt
 .env
 secrets.json
 appsettings.*.local.json
+# SEC-M01-001: local test settings hold database connection strings. Only the placeholder template is tracked.
+*.runsettings
+!*.runsettings.example
 
 # Others
 ClientBin/
