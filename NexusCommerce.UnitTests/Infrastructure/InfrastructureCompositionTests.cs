@@ -6,6 +6,7 @@ using NexusCommerce.Application.Abstractions.Diagnostics;
 using NexusCommerce.Application.Abstractions.Ids;
 using NexusCommerce.Application.Abstractions.Persistence;
 using NexusCommerce.Infrastructure.DependencyInjection;
+using NexusCommerce.Infrastructure.Diagnostics;
 using NexusCommerce.Infrastructure.Ids;
 using NexusCommerce.Infrastructure.Options;
 using NexusCommerce.Infrastructure.Persistence;
