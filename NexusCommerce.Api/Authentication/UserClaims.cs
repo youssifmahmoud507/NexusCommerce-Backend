@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using Azure;
 
 namespace NexusCommerce.Api.Authentication;
 

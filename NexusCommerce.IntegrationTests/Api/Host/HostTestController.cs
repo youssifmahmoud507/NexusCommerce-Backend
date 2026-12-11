@@ -37,6 +37,9 @@ public sealed class HostTestController : ApiControllerBase
     [HttpGet("limited"), AllowAnonymous, EnableRateLimiting("anonymous")]
     public IActionResult Limited() => Ok(new { ok = true });
 
+    [HttpGet("limited-user"), Authorize, EnableRateLimiting("authenticated")]
+    public IActionResult LimitedUser() => Ok(new { ok = true });
+
     [HttpGet("boom"), AllowAnonymous]
     public IActionResult Boom() => throw new InvalidOperationException("secret failure details dbo.Order");
 

@@ -84,16 +84,23 @@ internal static class EfSaveChanges
         }
     }
 
-    private static Result<int> FromSql(SqlException exception, SqlErrorTranslator translator, ILogger logger)
+    private static Result<int> FromSql(SqlException exception, SqlErrorTranslator translator, ILogger logger) =>
+        FromFault(SqlFault.FromException(exception), translator, logger);
+
+    /// <summary>
+    /// SEC-M01-004: the SQL Server message text is deliberately NOT logged. It can embed data values
+    /// (duplicate-key and conversion errors include the offending value). Number, severity, state,
+    /// procedure and line identify the fault without leaking data.
+    /// </summary>
+    internal static Result<int> FromFault(SqlFault fault, SqlErrorTranslator translator, ILogger logger)
     {
-        var fault = SqlFault.FromException(exception);
         var translation = translator.Translate(fault);
 
         logger.LogError(
             "SaveChanges failed with {ErrorCode}. SqlNumber={SqlNumber} Severity={Severity} State={State} " +
-            "SqlProcedure={SqlProcedure} Line={Line} SqlMessage={SqlMessage}",
+            "SqlProcedure={SqlProcedure} Line={Line}",
             translation.PublicError.Code, fault.Number, fault.Severity, fault.State,
-            fault.Procedure, fault.LineNumber, fault.Message);
+            fault.Procedure, fault.LineNumber);
 
         return Result.Failure<int>(translation.PublicError);
     }

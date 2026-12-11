@@ -63,7 +63,7 @@ public static class OpenApiConfiguration
     {
         if (!app.Environment.IsProduction())
         {
-            app.MapOpenApi();
+            app.MapOpenApi().AllowAnonymous();
         }
 
         return app;

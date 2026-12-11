@@ -57,8 +57,10 @@ app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseRouting();
 app.UseCors(NexusCommerce.Api.Configuration.CorsOptions.PolicyName);
-app.UseRateLimiter();
 app.UseAuthentication();
+// SEC-M01-002: the limiter must see the authenticated user for the "authenticated" per-user policy.
+// It stays BEFORE authorization so that unauthenticated floods against protected endpoints are still throttled.
+app.UseRateLimiter();
 app.UseAuthorization();
 app.UseMiddleware<UserScopeMiddleware>();
 

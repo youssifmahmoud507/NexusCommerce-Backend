@@ -1,6 +1,11 @@
 @NexusCommerce.Api_HostAddress = http://localhost:5078
 
-GET {{NexusCommerce.Api_HostAddress}}/weatherforecast/
+GET {{NexusCommerce.Api_HostAddress}}/health/live
+Accept: application/json
+
+###
+
+GET {{NexusCommerce.Api_HostAddress}}/health/ready
 Accept: application/json
 
 ###
