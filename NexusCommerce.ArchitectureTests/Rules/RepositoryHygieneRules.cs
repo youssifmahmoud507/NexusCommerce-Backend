@@ -23,7 +23,7 @@ public class RepositoryHygieneRules
 
     // Built from two parts so that this file never matches its own pattern.
     private static readonly Regex ConnectionStringSecret =
-        new("\\b" + "pass" + "word=([^;\"'\\s<&]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        new("(?<![&?])\\b" + "pass" + "word=([^;\"'\\s<&]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static string RepositoryRoot()
     {
@@ -119,6 +119,10 @@ public class RepositoryHygieneRules
         Assert.Empty(SecretsIn("Server=db;" + key + "unit-test-only-1"));
         Assert.Empty(SecretsIn("Server=db;" + key + "<strong-password-1>"));
         Assert.Empty(SecretsIn("Server=db;" + key + "&lt;placeholder&gt;"));
+
+        // URL query strings are not connection strings: tests that prove the logger drops them must not trip the scan
+        Assert.Empty(SecretsIn("?token=abc&" + key + "hunter2"));
+        Assert.Empty(SecretsIn("/test-api/open?" + key + "hunter2"));
     }
 
     // SEC-M01-003
